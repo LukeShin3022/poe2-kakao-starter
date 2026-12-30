@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Path of Exile II — Kakao Login</title>
+<style>
+:root{color-scheme:dark;--bg:#111214;--panel:#1c1c1d;--gold:#c9b58a;--gold2:#967b48;--muted:#999}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#3b3020 0,#171717 45%,#0d0e10 100%);font-family:Inter,"Segoe UI",Arial,sans-serif;color:#eee;display:grid;place-items:center;padding:28px}
+.shell{width:min(100%,440px);border:1px solid #514632;border-radius:12px;overflow:hidden;background:#171717;box-shadow:0 28px 90px #000b,0 0 36px #9b78451c}
+.shell.compact .art{height:142px}
+.shell.compact .content{padding:14px 16px 16px}
+.shell.compact .gamebox{margin-top:10px;padding:10px}
+.topbar{height:52px;background:#202020;display:flex;align-items:center;justify-content:space-between;padding:0 17px;border-bottom:1px solid #39342b}
+.brand{display:flex;align-items:center;gap:11px}.sigil{width:34px;height:34px;border:1px solid #a58a59;background:linear-gradient(145deg,#b49a67,#59452b);display:grid;place-items:center;color:#171411;font-family:Georgia,serif;font-size:24px;font-weight:bold}
+.brand strong{display:block;letter-spacing:1.5px;font-size:11px}.brand small{display:block;color:#8e8a80;font-size:8px;letter-spacing:1.2px;margin-top:3px}
+.status{font-size:9px;letter-spacing:1px;color:#b5d4a0;border:1px solid #49613d;background:#1e2a1b;padding:5px 8px;border-radius:20px}
+.art{height:194px;position:relative;overflow:hidden;background:linear-gradient(180deg,#10111422,#101114 100%),radial-gradient(ellipse at 50% 25%,#9a7650 0,#403326 24%,#171719 58%,#0c0d0f 100%);transition:.2s}
+.art:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 18%,#d4b47b12 19%,transparent 20%,transparent 65%,#d4b47b12 66%,transparent 67%),radial-gradient(ellipse at 50% 90%,#a88b5b44,transparent 42%)}
+.art:after{content:"";position:absolute;left:50%;bottom:-75px;transform:translateX(-50%);width:190px;height:230px;background:linear-gradient(90deg,#090a0c,#39302a 45%,#090a0c);clip-path:polygon(42% 0,58% 0,67% 22%,85% 35%,100% 100%,0 100%,15% 35%,33% 22%);filter:drop-shadow(0 0 20px #d2ae6b55)}
+.art-label{position:absolute;z-index:1;left:22px;bottom:18px}.art-label .eyebrow{font-size:9px;letter-spacing:2px;color:#b7a47d}.art-label h1{margin:5px 0 0;font-family:Georgia,serif;font-size:30px;letter-spacing:1px;color:#e1d0aa;text-shadow:0 2px 12px #000}
+.content{padding:18px 20px 20px;background:linear-gradient(#242322,#1b1b1b);transition:.2s}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.section-title{font-size:12px;font-weight:700;letter-spacing:.3px}.pill{font-size:9px;padding:5px 9px;border-radius:20px;background:#24321f;color:#b8d5a7;border:1px solid #4b6241}
+.pill.warn{background:#33281b;color:#e1c38d;border-color:#745c34}
+.authbox{margin-top:12px;padding:11px 12px;background:#181817;border:1px solid #3c362c;border-radius:6px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.auth-left{display:flex;align-items:center;gap:10px;min-width:0}
+.avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;border:1px solid #6d5c3c;background:#262420;flex:none}
+.auth-info strong{display:block;font-size:11px;color:#eee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.auth-info small{display:block;font-size:9px;color:#999;margin-top:2px}
+.kakao-btn{border:1px solid #d7be5a;background:#fee500;color:#191600;font-size:10px;font-weight:800;padding:8px 11px;border-radius:5px;cursor:pointer;white-space:nowrap}
+.kakao-btn.logged-in{background:#2a2822;color:#e1d0aa;border-color:#6d5c3c}
+.gamebox{margin-top:12px;padding:12px;background:#151515;border:1px solid #38342d;border-radius:6px}.gamebox .meta{font-size:9px;letter-spacing:1.2px;color:#9d927d}.gamebox .name{font-size:13px;margin-top:7px}.gamebox .desc{font-size:10px;color:#858585;margin-top:4px}
+.start{width:100%;margin-top:14px;border:1px solid #b49a65;border-radius:4px;padding:14px;background:linear-gradient(#a58a57,#79613a);color:#fff;font-size:13px;font-weight:800;letter-spacing:2px;cursor:pointer;box-shadow:inset 0 1px #e0c89555,0 5px 16px #0005;transition:.15s}
+.start:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-1px)}.start:active:not(:disabled){transform:translateY(1px)}
+.start:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.4)}
+.note{text-align:center;font-size:9px;color:#929292;margin:9px 0 0}
+.sep{height:1px;background:#484139;margin:18px 0 14px}.settings-title{font-size:11px;font-weight:700;margin-bottom:12px}.setting{display:flex;justify-content:space-between;align-items:center;padding:7px 0}.setting strong{font-size:11px;font-weight:600}.setting small{display:block;color:#8b8b8b;font-size:9px;margin-top:3px}
+.switch{appearance:none;width:34px;height:19px;border-radius:20px;background:#4a4a4a;position:relative;cursor:pointer;transition:.2s}.switch:before{content:"";position:absolute;width:13px;height:13px;left:3px;top:3px;background:#ddd;border-radius:50%;transition:.2s}.switch:checked{background:#8e784e}.switch:checked:before{left:18px;background:#fff}
+.preview{margin-top:10px;background:#151515;border:1px solid #333;border-radius:5px;padding:10px}.preview-head{display:flex;justify-content:space-between;color:#999;font-size:9px;letter-spacing:.8px}.preview-state{margin-top:9px;display:flex;align-items:center;justify-content:space-between;font-size:10px}.visible{color:#b8d5a7}.hidden{color:#c98e8e}
+.reset{width:100%;margin-top:13px;padding:9px;background:transparent;border:1px solid #514b40;border-radius:4px;color:#c7c0b2;font-size:10px;cursor:pointer}.reset:hover{background:#302c26}
+.footer{padding:10px;text-align:center;background:#141414;color:#777;font-size:8px;letter-spacing:1px;border-top:1px solid #292929}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#27231d;border:1px solid #806c49;color:#e1d0aa;padding:11px 15px;border-radius:6px;font-size:11px;box-shadow:0 8px 30px #0009;opacity:0;pointer-events:none;transition:.2s;z-index:999}.toast.show{opacity:1}
+@media(max-width:480px){body{padding:0;display:block}.shell{width:100%;min-height:100vh;border-radius:0;border-left:0;border-right:0}.art{height:210px}}
+</style>
+</head>
+<body>
+<main class="shell" id="shell">
+  <header class="topbar">
+    <div class="brand"><div class="sigil">Ⅱ</div><div><strong>PATH OF EXILE II</strong><small>KAKAO GAMES · LAUNCHER CONCEPT</small></div></div>
+    <span class="status" id="authBadge">● GUEST</span>
+  </header>
+  <section class="art" aria-label="Dark fantasy artwork">
+    <div class="art-label"><div class="eyebrow">EARLY ACCESS · WRAECLAST AWAITS</div><h1>PATH OF EXILE II</h1></div>
+  </section>
+  <section class="content">
+    <div class="row"><span class="section-title">계정 상태</span><span class="pill warn" id="statePill">로그인 필요</span></div>
+
+    <div class="authbox">
+      <div class="auth-left">
+        <img class="avatar" id="avatar" alt="" hidden>
+        <div class="auth-info">
+          <strong id="userName">로그아웃됨</strong>
+          <small id="userSub">카카오 계정 연결 후 2단계 진행 가능</small>
+        </div>
+      </div>
+      <button class="kakao-btn" id="kakaoBtn" type="button">카카오 로그인</button>
+    </div>
+
+    <div class="gamebox">
+      <div class="row"><span class="meta">STEP 1</span><span class="meta" style="color:#c9b58a">KAKAO AUTH</span></div>
+      <div class="name">Path of Exile 2</div>
+      <div class="desc">현재 단계: 카카오 로그인 및 세션 확인만 활성화</div>
+    </div>
+
+    <button class="start" id="startBtn" type="button" disabled>▶   GAME START</button>
+    <p class="note" id="noteText">1단계 완료 후 다음 단계에서 런처 실행 동작을 연결합니다.</p>
+
+    <div class="sep"></div>
+    <div class="settings-title">미니 런처 설정</div>
+    <label class="setting"><span><strong>컴팩트 모드</strong><small>작은 화면에 맞춰 표시</small></span><input class="switch" id="compact" type="checkbox" checked></label>
+    <label class="setting"><span><strong>오버레이 표시</strong><small>항상 위에 표시하는 UI 미리보기</small></span><input class="switch" id="overlay" type="checkbox" checked></label>
+    <div class="preview"><div class="preview-head"><span>PREVIEW</span><span id="previewMode">COMPACT / OVERLAY ON</span></div><div class="preview-state"><span>POE II Launcher</span><strong class="visible" id="previewVisible">● VISIBLE</strong></div></div>
+    <button class="reset" id="reset" type="button">↻   설정 초기화</button>
+  </section>
+  <footer class="footer">UNOFFICIAL UI PROTOTYPE · STEP 1 KAKAO LOGIN</footer>
+</main>
+<div class="toast" id="toast"></div>
+
+<script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js"></script>
+<script>
+const KAKAO_JS_KEY = "4fd17c296a55a5b35f7acc9c0c801949"; // 카카오 개발자 콘솔 JavaScript 키 (비우면 로컬 테스트 세션)
+const STORAGE_KEY = "poe2_kakao_session_v1";
+
+const shell = document.getElementById("shell");
+const compact = document.getElementById("compact");
+const overlay = document.getElementById("overlay");
+const previewMode = document.getElementById("previewMode");
+const previewVisible = document.getElementById("previewVisible");
+const statePill = document.getElementById("statePill");
+const authBadge = document.getElementById("authBadge");
+const avatar = document.getElementById("avatar");
+const userName = document.getElementById("userName");
+const userSub = document.getElementById("userSub");
+const kakaoBtn = document.getElementById("kakaoBtn");
+const startBtn = document.getElementById("startBtn");
+const noteText = document.getElementById("noteText");
+const toast = document.getElementById("toast");
+
+let session = null;
+
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => toast.classList.remove("show"), 2500);
+}
+
+function saveSession(next) {
+  session = next;
+  if (next) localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  else localStorage.removeItem(STORAGE_KEY);
+}
+
+function renderAuth() {
+  const loggedIn = Boolean(session);
+  startBtn.disabled = !loggedIn;
+
+  if (loggedIn) {
+    authBadge.textContent = "● KAKAO AUTH";
+    userName.textContent = session.nickname || "카카오 회원";
+    userSub.textContent = session.mode === "sdk" ? "Kakao SDK 로그인됨" : "로컬 테스트 세션(SDK 키 미설정)";
+    if (session.thumbnail) {
+      avatar.src = session.thumbnail;
+      avatar.hidden = false;
+    } else {
+      avatar.removeAttribute("src");
+      avatar.hidden = true;
+    }
+    kakaoBtn.textContent = "로그아웃";
+    kakaoBtn.classList.add("logged-in");
+    statePill.textContent = "로그인 완료";
+    statePill.className = "pill";
+    noteText.textContent = "로그인 상태가 저장되었습니다. (런처 실행은 2단계에서 연결)";
+  } else {
+    authBadge.textContent = "● GUEST";
+    userName.textContent = "로그아웃됨";
+    userSub.textContent = "카카오 계정 연결 후 2단계 진행 가능";
+    avatar.removeAttribute("src");
+    avatar.hidden = true;
+    kakaoBtn.textContent = "카카오 로그인";
+    kakaoBtn.classList.remove("logged-in");
+    statePill.textContent = "로그인 필요";
+    statePill.className = "pill warn";
+    noteText.textContent = "1단계 완료 후 다음 단계에서 런처 실행 동작을 연결합니다.";
+  }
+}
+
+function ensureKakaoInit() {
+  if (!KAKAO_JS_KEY || !window.Kakao) return false;
+  if (!Kakao.isInitialized()) Kakao.init(KAKAO_JS_KEY);
+  return Kakao.isInitialized();
+}
+
+async function fetchKakaoProfile() {
+  try {
+    const res = await Kakao.API.request({ url: "/v2/user/me" });
+    const profile = res?.kakao_account?.profile || {};
+    return {
+      id: res?.id ?? null,
+      nickname: profile.nickname || "카카오 회원",
+      thumbnail: profile.thumbnail_image_url || "",
+      mode: "sdk"
+    };
+  } catch {
+    return { id: null, nickname: "카카오 회원", thumbnail: "", mode: "sdk" };
+  }
+}
+
+function loginKakao() {
+  if (ensureKakaoInit()) {
+    Kakao.Auth.login({
+      success: async () => {
+        const profile = await fetchKakaoProfile();
+        saveSession(profile);
+        renderAuth();
+        showToast("카카오 로그인 완료");
+      },
+      fail: (err) => {
+        console.error(err);
+        showToast("카카오 로그인 실패");
+      }
+    });
+    return;
+  }
+
+  saveSession({ id: "demo", nickname: "테스트 계정", thumbnail: "", mode: "demo" });
+  renderAuth();
+  showToast("테스트 모드로 로그인됨");
+}
+
+function logoutKakao() {
+  const finish = () => {
+    saveSession(null);
+    renderAuth();
+    showToast("로그아웃 완료");
+  };
+
+  if (KAKAO_JS_KEY && window.Kakao?.Auth?.getAccessToken?.()) {
+    Kakao.Auth.logout(finish);
+  } else {
+    finish();
+  }
+}
+
+function updatePreview() {
+  shell.classList.toggle("compact", compact.checked);
+  previewMode.textContent = (compact.checked ? "COMPACT" : "NORMAL") + " / " + (overlay.checked ? "OVERLAY ON" : "OVERLAY OFF");
+  previewVisible.textContent = overlay.checked ? "● VISIBLE" : "● HIDDEN";
+  previewVisible.className = overlay.checked ? "visible" : "hidden";
+}
+
+kakaoBtn.addEventListener("click", () => (session ? logoutKakao() : loginKakao()));
+startBtn.addEventListener("click", () => {
+  if (!session) return;
+  showToast("1단계 확인 완료: 로그인 상태 (" + session.nickname + ")");
+});
+compact.addEventListener("change", updatePreview);
+overlay.addEventListener("change", updatePreview);
+document.getElementById("reset").addEventListener("click", () => {
+  compact.checked = true;
+  overlay.checked = true;
+  logoutKakao();
+  updatePreview();
+});
+
+try {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw) session = JSON.parse(raw);
+} catch {
+  session = null;
+}
+
+renderAuth();
+updatePreview();
+</script>
+</body>
+</html>
